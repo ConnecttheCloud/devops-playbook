@@ -1,0 +1,53 @@
+# Production environment overrides
+# Usage: helm install aks-store-demo ./helm -f helm/values-prod.yaml
+
+rabbitmq:
+  replicaCount: 3
+  auth:
+    username: "prod-user"
+    password: "prod-password"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+orderService:
+  replicaCount: 3
+  image:
+    tag: "2.1.0"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+productService:
+  replicaCount: 3
+  image:
+    tag: "2.1.0"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+storeFront:
+  replicaCount: 3
+  image:
+    tag: "2.1.0"
+  service:
+    type: LoadBalancer
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi

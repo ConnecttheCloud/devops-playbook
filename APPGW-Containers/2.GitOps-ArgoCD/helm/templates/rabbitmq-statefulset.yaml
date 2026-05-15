@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  labels:
+    {{- include "aks-store-demo.labels" . | nindent 4 }}
+spec:
+  serviceName: rabbitmq
+  replicas: {{ .Values.rabbitmq.replicaCount }}
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      nodeSelector:
+        "kubernetes.io/os": linux
+      containers:
+        - name: rabbitmq
+          image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
+          ports:
+            - containerPort: 5672
+              name: rabbitmq-amqp
+            - containerPort: 15672
+              name: rabbitmq-http
+          env:
+            - name: RABBITMQ_DEFAULT_USER
+              value: {{ .Values.rabbitmq.auth.username | quote }}
+            - name: RABBITMQ_DEFAULT_PASS
+              value: {{ .Values.rabbitmq.auth.password | quote }}
+          resources:
+            {{- toYaml .Values.rabbitmq.resources | nindent 12 }}
+          startupProbe:
+            tcpSocket:
+              port: 5672
+            failureThreshold: {{ .Values.rabbitmq.startupProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.rabbitmq.startupProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.rabbitmq.startupProbe.periodSeconds }}
+          readinessProbe:
+            tcpSocket:
+              port: 5672
+            failureThreshold: {{ .Values.rabbitmq.readinessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.rabbitmq.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.rabbitmq.readinessProbe.periodSeconds }}
+          livenessProbe:
+            tcpSocket:
+              port: 5672
+            failureThreshold: {{ .Values.rabbitmq.livenessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.rabbitmq.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.rabbitmq.livenessProbe.periodSeconds }}
+          volumeMounts:
+            - name: rabbitmq-enabled-plugins
+              mountPath: /etc/rabbitmq/enabled_plugins
+              subPath: enabled_plugins
+      volumes:
+        - name: rabbitmq-enabled-plugins
+          configMap:
+            name: rabbitmq-enabled-plugins
+            items:
+              - key: rabbitmq_enabled_plugins
+                path: enabled_plugins

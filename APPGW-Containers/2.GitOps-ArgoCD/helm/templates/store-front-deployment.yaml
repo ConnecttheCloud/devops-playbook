@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: store-front
+  labels:
+    {{- include "aks-store-demo.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.storeFront.replicaCount }}
+  selector:
+    matchLabels:
+      app: store-front
+  template:
+    metadata:
+      labels:
+        app: store-front
+    spec:
+      nodeSelector:
+        "kubernetes.io/os": linux
+      containers:
+        - name: store-front
+          image: "{{ .Values.storeFront.image.repository }}:{{ .Values.storeFront.image.tag }}"
+          ports:
+            - containerPort: 8080
+              name: store-front
+          resources:
+            {{- toYaml .Values.storeFront.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            failureThreshold: {{ .Values.storeFront.startupProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.storeFront.startupProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.storeFront.startupProbe.periodSeconds }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            failureThreshold: {{ .Values.storeFront.readinessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.storeFront.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.storeFront.readinessProbe.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            failureThreshold: {{ .Values.storeFront.livenessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.storeFront.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.storeFront.livenessProbe.periodSeconds }}

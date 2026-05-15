@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  labels:
+    {{- include "aks-store-demo.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.productService.replicaCount }}
+  selector:
+    matchLabels:
+      app: product-service
+  template:
+    metadata:
+      labels:
+        app: product-service
+    spec:
+      nodeSelector:
+        "kubernetes.io/os": linux
+      containers:
+        - name: product-service
+          image: "{{ .Values.productService.image.repository }}:{{ .Values.productService.image.tag }}"
+          ports:
+            - containerPort: 3002
+          env:
+            - name: AI_SERVICE_URL
+              value: {{ .Values.productService.env.aiServiceUrl | quote }}
+          resources:
+            {{- toYaml .Values.productService.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            failureThreshold: {{ .Values.productService.readinessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.productService.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.productService.readinessProbe.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            failureThreshold: {{ .Values.productService.livenessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.productService.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.productService.livenessProbe.periodSeconds }}

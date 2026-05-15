@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-enabled-plugins
+  labels:
+    {{- include "aks-store-demo.labels" . | nindent 4 }}
+data:
+  rabbitmq_enabled_plugins: |
+    {{ .Values.rabbitmq.enabledPlugins }}

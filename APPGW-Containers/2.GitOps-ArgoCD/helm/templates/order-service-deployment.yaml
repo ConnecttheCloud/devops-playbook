@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  labels:
+    {{- include "aks-store-demo.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.orderService.replicaCount }}
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      nodeSelector:
+        "kubernetes.io/os": linux
+      initContainers:
+        - name: wait-for-rabbitmq
+          image: "{{ .Values.orderService.initContainer.image.repository }}:{{ .Values.orderService.initContainer.image.tag }}"
+          command:
+            ["sh", "-c", "until nc -zv rabbitmq 5672; do echo waiting for rabbitmq; sleep 2; done;"]
+          resources:
+            {{- toYaml .Values.orderService.initContainer.resources | nindent 12 }}
+      containers:
+        - name: order-service
+          image: "{{ .Values.orderService.image.repository }}:{{ .Values.orderService.image.tag }}"
+          ports:
+            - containerPort: 3000
+          env:
+            - name: ORDER_QUEUE_HOSTNAME
+              value: {{ .Values.orderService.env.orderQueueHostname | quote }}
+            - name: ORDER_QUEUE_PORT
+              value: {{ .Values.orderService.env.orderQueuePort | quote }}
+            - name: ORDER_QUEUE_USERNAME
+              value: {{ .Values.rabbitmq.auth.username | quote }}
+            - name: ORDER_QUEUE_PASSWORD
+              value: {{ .Values.rabbitmq.auth.password | quote }}
+            - name: ORDER_QUEUE_NAME
+              value: {{ .Values.orderService.env.orderQueueName | quote }}
+            - name: FASTIFY_ADDRESS
+              value: {{ .Values.orderService.env.fastifyAddress | quote }}
+          resources:
+            {{- toYaml .Values.orderService.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            failureThreshold: {{ .Values.orderService.startupProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.orderService.startupProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.orderService.startupProbe.periodSeconds }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            failureThreshold: {{ .Values.orderService.readinessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.orderService.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.orderService.readinessProbe.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            failureThreshold: {{ .Values.orderService.livenessProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.orderService.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.orderService.livenessProbe.periodSeconds }}

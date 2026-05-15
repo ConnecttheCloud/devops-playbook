@@ -1,0 +1,53 @@
+# Dev environment overrides
+# Usage: helm install aks-store-demo ./helm -f helm/values-dev.yaml
+
+rabbitmq:
+  replicaCount: 1
+  auth:
+    username: "dev-user"
+    password: "dev-password"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+orderService:
+  replicaCount: 1
+  image:
+    tag: "2.1.0"
+  resources:
+    requests:
+      cpu: 1m
+      memory: 50Mi
+    limits:
+      cpu: 75m
+      memory: 128Mi
+
+productService:
+  replicaCount: 1
+  image:
+    tag: "2.1.0"
+  resources:
+    requests:
+      cpu: 1m
+      memory: 1Mi
+    limits:
+      cpu: 2m
+      memory: 20Mi
+
+storeFront:
+  replicaCount: 1
+  image:
+    tag: "2.1.0"
+  service:
+    type: LoadBalancer
+  resources:
+    requests:
+      cpu: 1m
+      memory: 200Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi

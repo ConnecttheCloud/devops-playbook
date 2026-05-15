@@ -1,0 +1,121 @@
+# Default values for aks-store-demo
+
+rabbitmq:
+  replicaCount: 1
+  image:
+    repository: mcr.microsoft.com/azurelinux/base/rabbitmq-server
+    tag: "3.13"
+  auth:
+    username: "username"
+    password: "password"
+  enabledPlugins: "[rabbitmq_management,rabbitmq_prometheus,rabbitmq_amqp1_0]."
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  startupProbe:
+    failureThreshold: 30
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 5
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 30
+    periodSeconds: 10
+
+orderService:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/azure-samples/aks-store-demo/order-service
+    tag: "2.1.0"
+  env:
+    orderQueueHostname: "rabbitmq"
+    orderQueuePort: "5672"
+    orderQueueName: "orders"
+    fastifyAddress: "0.0.0.0"
+  resources:
+    requests:
+      cpu: 1m
+      memory: 50Mi
+    limits:
+      cpu: 75m
+      memory: 128Mi
+  startupProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 20
+    periodSeconds: 10
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 3
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 3
+    periodSeconds: 3
+  initContainer:
+    image:
+      repository: busybox
+      tag: "1.37.0"
+    resources:
+      requests:
+        cpu: 1m
+        memory: 50Mi
+      limits:
+        cpu: 75m
+        memory: 128Mi
+
+productService:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/azure-samples/aks-store-demo/product-service
+    tag: "2.1.0"
+  env:
+    aiServiceUrl: "http://ai-service:5001/"
+  resources:
+    requests:
+      cpu: 1m
+      memory: 1Mi
+    limits:
+      cpu: 2m
+      memory: 20Mi
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 3
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 3
+    periodSeconds: 3
+
+storeFront:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/azure-samples/aks-store-demo/store-front
+    tag: "2.1.0"
+  service:
+    type: LoadBalancer
+  resources:
+    requests:
+      cpu: 1m
+      memory: 200Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+  startupProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 5
+    periodSeconds: 5
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 3
+    periodSeconds: 3
+  livenessProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 3
+    periodSeconds: 3
