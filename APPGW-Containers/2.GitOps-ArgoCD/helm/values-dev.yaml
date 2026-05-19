@@ -75,7 +75,7 @@ storeFront:
   image:
     tag: "2.1.0"
   service:
-    type: ClusterIP
+    type: LoadBalancer
   startupProbe:
     failureThreshold: 5
     initialDelaySeconds: 20
@@ -90,7 +90,7 @@ storeFront:
     periodSeconds: 3
 
 appGateway:
-  enabled: true
+  enabled: false
   albNamespace: alb-infra
   albName: alb-test
   gateway:
