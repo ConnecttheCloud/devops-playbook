@@ -13,6 +13,18 @@ rabbitmq:
     limits:
       cpu: 250m
       memory: 256Mi
+  startupProbe:
+    failureThreshold: 30
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 5
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 30
+    periodSeconds: 10
 
 orderService:
   replicaCount: 1
@@ -25,6 +37,18 @@ orderService:
     limits:
       cpu: 75m
       memory: 128Mi
+  startupProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 20
+    periodSeconds: 10
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 3
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 3
+    periodSeconds: 3
 
 productService:
   replicaCount: 1
@@ -37,6 +61,14 @@ productService:
     limits:
       cpu: 2m
       memory: 20Mi
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 3
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 3
+    periodSeconds: 3
 
 storeFront:
   replicaCount: 1
@@ -44,6 +76,18 @@ storeFront:
     tag: "2.1.0"
   service:
     type: ClusterIP
+  startupProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 20
+    periodSeconds: 10
+  readinessProbe:
+    failureThreshold: 3
+    initialDelaySeconds: 3
+    periodSeconds: 5
+  livenessProbe:
+    failureThreshold: 5
+    initialDelaySeconds: 3
+    periodSeconds: 3
 
 appGateway:
   enabled: true

@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: store-front-dev
+spec:
+  destination:
+    namespace: dev
+    server: https://kubernetes.default.svc
+  source:
+    path: APPGW-Containers/2.GitOps-ArgoCD/helm
+    repoURL: https://github.com/ConnecttheCloud/devops-playbook
+    targetRevision: HEAD
+    helm:
+      valueFiles:
+        - values-dev.yaml
+      values: ""
+      parameters:
+        - name: storeFront.service.type
+          value: LoadBalancer
+  sources: []
+  project: default
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+      enabled: true
+    syncOptions:
+      - CreateNamespace=true
