@@ -25,7 +25,7 @@ az aks create \
     --generate-ssh-key \
     --node-count 1
 
-az aks get-credentials --resource-group $RESOURCE_GROUP --name $AKS_NAME
+az aks get-credentials --resource-group $RESOURCE_GROUP --name $AKS_NAME --overwrite-existing
 
 
 IDENTITY_RESOURCE_NAME='azure-alb-identity'
@@ -97,6 +97,8 @@ ALB_SUBNET_NAME='subnet-alb' # subnet name can be any non-reserved subnet name (
 
 az network vnet subnet create --resource-group $VNET_RESOURCE_GROUP --vnet-name $VNET_NAME --name $ALB_SUBNET_NAME \
 --address-prefixes $SUBNET_ADDRESS_PREFIX --delegations 'Microsoft.ServiceNetworking/trafficControllers'
+
+sleep 2
 
 ALB_SUBNET_ID=$(az network vnet subnet show --name $ALB_SUBNET_NAME --resource-group $VNET_RESOURCE_GROUP --vnet-name $VNET_NAME --query '[id]' --output tsv)
 echo "ALB Subnet ID: $ALB_SUBNET_ID"

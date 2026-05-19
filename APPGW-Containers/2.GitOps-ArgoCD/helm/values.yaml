@@ -99,7 +99,19 @@ storeFront:
     repository: ghcr.io/azure-samples/aks-store-demo/store-front
     tag: "2.1.0"
   service:
-    type: LoadBalancer
+    # Use ClusterIP when appGateway.enabled=true (AGW for Containers handles external exposure)
+    # Use LoadBalancer for standalone deployments without App Gateway for Containers
+    type: ClusterIP
+
+# App Gateway for Containers (AGW4C) - Gateway API integration
+# Only store-front needs external exposure via HTTPRoute; other services are internal
+appGateway:
+  enabled: false
+  albNamespace: alb-infra
+  albName: alb-test
+  gateway:
+    name: gateway-01
+
   resources:
     requests:
       cpu: 1m

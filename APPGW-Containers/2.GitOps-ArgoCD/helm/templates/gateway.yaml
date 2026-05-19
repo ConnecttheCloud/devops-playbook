@@ -1,0 +1,20 @@
+{{- if .Values.appGateway.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.appGateway.gateway.name }}
+  labels:
+    {{- include "aks-store-demo.labels" . | nindent 4 }}
+  annotations:
+    alb.networking.azure.io/alb-namespace: {{ .Values.appGateway.albNamespace }}
+    alb.networking.azure.io/alb-name: {{ .Values.appGateway.albName }}
+spec:
+  gatewayClassName: azure-alb-external
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: All
+{{- end }}
